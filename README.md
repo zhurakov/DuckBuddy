@@ -8,6 +8,11 @@
 <p align="center"><a href="https://github.com/zhurakov/DuckBuddy/releases/latest/download/DuckBuddy.dmg"><strong>Download for macOS</strong></a></p>
 <p align="center">macOS 14 or later · Apple silicon and Intel</p>
 
+<p align="center">
+  <a href="https://github.com/zhurakov/DuckBuddy/releases/download/v1.0.0/DuckBuddy-demo.mp4"><img src="docs/demo.jpg" width="800" alt="DuckBuddy walking on a window edge"></a><br>
+  <a href="https://github.com/zhurakov/DuckBuddy/releases/download/v1.0.0/DuckBuddy-demo.mp4">Watch the 13-second demo</a>
+</p>
+
 DuckBuddy is a native macOS desktop pet that waddles along your screen and the edges of your windows, hops between surfaces, and reacts to your mouse. It lives in the menu bar and stays out of your way.
 
 ## Features
