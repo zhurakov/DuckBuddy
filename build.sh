@@ -7,7 +7,12 @@ if [[ ! -f AppIcon.icns ]]; then
 fi
 rm -rf DuckBuddy.app
 mkdir -p DuckBuddy.app/Contents/MacOS DuckBuddy.app/Contents/Resources/sounds
-swiftc -O -swift-version 5 main.swift -o DuckBuddy.app/Contents/MacOS/DuckBuddy
+BUILD_TMP=$(mktemp -d -t duckbuddy-build)
+trap 'rm -rf "$BUILD_TMP"' EXIT
+for ARCH in arm64 x86_64; do
+  swiftc -O -swift-version 5 -target "$ARCH-apple-macos14.0" main.swift -o "$BUILD_TMP/DuckBuddy-$ARCH"
+done
+lipo -create "$BUILD_TMP/DuckBuddy-arm64" "$BUILD_TMP/DuckBuddy-x86_64" -output DuckBuddy.app/Contents/MacOS/DuckBuddy
 cp Info.plist DuckBuddy.app/Contents/
 cp duck-motion.png duck-anim.png DuckBuddy.app/Contents/Resources/
 cp menubar-icons/iconD.png menubar-icons/iconD@2x.png DuckBuddy.app/Contents/Resources/

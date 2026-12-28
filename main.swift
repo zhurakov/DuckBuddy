@@ -151,7 +151,7 @@ final class SoundFX {
         return chosen
     }
     static var logPath = NSTemporaryDirectory() + "duckbuddy-events.log"
-    static var logEnabled = true
+    static var logEnabled = CommandLine.arguments.contains("--debug")
     static func log(_ msg: String) {
         guard logEnabled else { return }
         let line = String(format: "%.3f ", CACurrentMediaTime()) + msg + "\n"
@@ -378,7 +378,7 @@ final class Robot {
             recordMouse(p, at: t)
             let v = throwVelocity(tUp: t)
             release(throwV: v)
-            try? (lastThrowInfo + "\n").write(toFile: NSTemporaryDirectory() + "duckbuddy-lastthrow.txt", atomically: true, encoding: .utf8)
+            if SoundFX.logEnabled { try? (lastThrowInfo + "\n").write(toFile: NSTemporaryDirectory() + "duckbuddy-lastthrow.txt", atomically: true, encoding: .utf8) }
         } else if let d = downPoint, hypot(p.x - d.x, p.y - d.y) > 5 {
             // moved but no drag was registered: not a click, no dance
         } else {
@@ -909,24 +909,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let menu = NSMenu()
         menu.autoenablesItems = false
-        pauseItem = NSMenuItem(title: "Пауза", action: #selector(togglePause), keyEquivalent: "")
+        pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
         pauseItem.target = self
         menu.addItem(pauseItem)
         SoundFX.shared.enabled = !UserDefaults.standard.bool(forKey: "soundsDisabled")
-        soundItem = NSMenuItem(title: "Звуки", action: #selector(toggleSound), keyEquivalent: "")
+        soundItem = NSMenuItem(title: "Sounds", action: #selector(toggleSound), keyEquivalent: "")
         soundItem.target = self
         soundItem.state = SoundFX.shared.enabled ? .on : .off
         menu.addItem(soundItem)
         menu.addItem(.separator())
-        let about = NSMenuItem(title: "Об утке", action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: "About DuckBuddy", action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
-        let quit = NSMenuItem(title: "Выйти", action: #selector(quitApp), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         statusItem.menu = menu
 
-        startDebugHook()
+        if SoundFX.logEnabled { startDebugHook() }
         SoundFX.shared.load()
         // drop leftover keys from the removed music / chase / ball toggles
         for k in ["musicDanceDisabled", "chaseDisabled", "ballDisabled"] { UserDefaults.standard.removeObject(forKey: k) }
@@ -942,7 +942,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let dt = CGFloat(min(0.05, t - lastTime)); lastTime = t
         if t - lastRefresh > 0.12 { lastRefresh = t; robot.refresh() }
         robot.tick(dt)
-        if t - lastDebug > 0.5 { lastDebug = t; writeDebug() }
+        if SoundFX.logEnabled, t - lastDebug > 0.5 { lastDebug = t; writeDebug() }
         let H = screenInfo().h
         // body centre = contact point + sprite "up" vector * half height (screen coords, y down)
         let th = robot.rot
@@ -963,15 +963,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func togglePause() {
         paused.toggle()
-        pauseItem.title = paused ? "Продолжить" : "Пауза"
+        pauseItem.title = paused ? "Resume" : "Pause"
         if paused { panel.orderOut(nil) } else { panel.orderFrontRegardless(); lastTime = CACurrentMediaTime() }
     }
     @objc func quitApp() { NSApp.terminate(nil) }
     @objc func showAbout() {
         let alert = NSAlert()
-        alert.messageText = "Об утке"
-        alert.informativeText = "Ducky 3D model by Martin Woodward (octoprints), CC BY-NC 4.0, modified\n\nЛицензия не допускает коммерческое использование модели."
-        alert.addButton(withTitle: "Открыть лицензию")
+        alert.messageText = "About DuckBuddy"
+        alert.informativeText = "Ducky 3D model by Martin Woodward (octoprints), CC BY-NC 4.0, modified\n\nCommercial use of the model is not permitted."
+        alert.addButton(withTitle: "View License")
         alert.addButton(withTitle: "OK")
         let r = alert.runModal()
         if r == .alertFirstButtonReturn, let url = URL(string: "https://creativecommons.org/licenses/by-nc/4.0/") {
@@ -1161,7 +1161,7 @@ if CommandLine.arguments.contains("--selftest") {
     let (tp, vp) = runUntilSettled(gp, 600)
     tres("back from a peek: drives in, falls", tp > 0 && gp.surfaceId == "ground" && vp > 1000, String(format: "touchdown %.2fs maxSpeed %.0f", tp, vp))
     print("top selftest:", tOK2 ? "OK" : "FAIL")
-    exit(0)
+    exit(f1 && f2 && f3 && f4 && f5 && f6 && f7 && tOK && tOK2 ? 0 : 1)
 }
 
 let app = NSApplication.shared

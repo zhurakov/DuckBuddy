@@ -2,9 +2,9 @@
 
 Ducky 3D model by Martin Woodward (octoprints), CC BY-NC 4.0, modified
 
-- Source: https://github.com/martinwoodward/octoprints (models/ducky)
+- Source: https://github.com/martinwoodward/octoprints/tree/main/models/ducky
 - License: Creative Commons Attribution-NonCommercial 4.0 International
-- License text: `LICENSE` in this folder (and in Resources/)
+- License text: `LICENSE` in this folder (also included inside the app bundle)
 - License URL: https://creativecommons.org/licenses/by-nc/4.0/
 
 Commercial use of the model is not allowed.
